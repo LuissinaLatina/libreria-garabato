@@ -1,0 +1,312 @@
+---
+import { getCollection } from 'astro:content';
+
+const articulos = await getCollection('articulos');
+
+type Arbol = Record<string, Record<string, string[]>>;
+const arbol: Arbol = {};
+
+for (const art of articulos) {
+  const c1 = art.data.category || 'Varios';
+  const c2 = art.data.subcategory || 'Varios';
+  const c3 = art.data.subsubcategory || 'Varios';
+  if (!arbol[c1]) arbol[c1] = {};
+  if (!arbol[c1][c2]) arbol[c1][c2] = [];
+  if (!arbol[c1][c2].includes(c3)) arbol[c1][c2].push(c3);
+}
+const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
+---
+<header style="background: #000000; color: #ffffff; position: relative; z-index: 40;">
+  <div class="container" style="display:flex; align-items:center; gap:1rem; padding:.65rem 1rem; flex-wrap:wrap;">
+    <a href="/" style="display:flex; align-items:center; gap:.65rem;">
+      <img
+        src="/images/logo.png"
+        alt="Librería Garabato"
+        style="height:50px; width:auto; border-radius:8px; object-fit:contain; display:block;"
+      />
+      <strong style="font-size:1.2rem; color:#ffffff; letter-spacing:.2px;">Librería Garabato</strong>
+    </a>
+
+    <form action="/catalogo/todos" method="get" style="flex:1; min-width:220px; display:flex;">
+      <input
+        type="search"
+        name="q"
+        placeholder="Busca por producto, marca y más..."
+        style="flex:1; padding:.6rem .85rem; border:none; border-radius:6px 0 0 6px; font-size:.95rem; background:#ffffff; color:#1b2233;"
+      />
+      <button
+        type="submit"
+        style="background:var(--amarillo); border:none; padding:0 .95rem; border-radius:0 6px 6px 0; cursor:pointer; font-weight:700; font-size:1rem;"
+      >
+        🔍
+      </button>
+    </form>
+
+    <a href="/carrito" data-nav-link class="nav-pill cart-btn" style="color:#ffffff; border-color:transparent;">
+      🛒 Carrito ( <span data-cart-count>0</span> )
+    </a>
+  </div>
+
+  <nav style="background: #0d35b8; position: relative;">
+    <div class="container" style="display:flex; gap:.5rem; padding:.5rem 1rem; align-items:center; flex-wrap:wrap;">
+      <button id="btn-categorias" type="button" class="nav-pill" aria-expanded="false">
+        ☰ Categorías ▾
+      </button>
+      <a href="/catalogo/ofertas" data-nav-link class="nav-pill">🔥 Ofertas</a>
+      <a href="/catalogo/novedades" data-nav-link class="nav-pill">✨ Novedades</a>
+      <a href="/catalogo/todos" data-nav-link class="nav-pill">Todos los artículos</a>
+    </div>
+
+    <div id="mega-menu" style="display:none; position:absolute; left:0; right:0; top:100%; background:#fff; color:var(--texto); box-shadow:0 12px 30px rgba(0,0,0,.18); border-top:3px solid var(--azul);">
+      <div class="container" style="display:grid; grid-template-columns: repeat(3, 1fr); min-height:320px; max-height:70vh;">
+        <div style="border-right:1px solid var(--borde); padding:1rem; overflow-y:auto;">
+          <strong style="display:block; margin-bottom:.6rem; color:var(--azul); font-size:.82rem; text-transform:uppercase;">Categorías</strong>
+          <ul id="col-cat" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.3rem;"></ul>
+        </div>
+        <div style="border-right:1px solid var(--borde); padding:1rem; overflow-y:auto;">
+          <strong id="titulo-col2" style="display:block; margin-bottom:.6rem; color:var(--azul); font-size:.82rem; text-transform:uppercase;">Subcategorías</strong>
+          <ul id="col-sub" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.3rem;"></ul>
+        </div>
+        <div style="padding:1rem; overflow-y:auto;">
+          <strong id="titulo-col3" style="display:block; margin-bottom:.6rem; color:var(--azul); font-size:.82rem; text-transform:uppercase;">Tercer nivel</strong>
+          <ul id="col-subsub" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.3rem;"></ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<style is:global>
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .45rem .85rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: .92rem;
+    color: #fff;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .nav-pill:hover { background: rgba(255,255,255,.16); }
+
+  /* Activo en barra superior: amarillo con letra negra */
+  .nav-pill.activo {
+    background: #ffd21f;
+    color: #1b2233;
+    border-color: #ffd21f;
+    font-weight: 700;
+  }
+  .nav-pill.activo:hover {
+    background: #e6bc12;
+  }
+
+  /* Carrito activo en verde */
+  .nav-pill.cart-btn.activo {
+    background: #1aa34a !important;
+    color: #ffffff !important;
+    border-color: #1aa34a !important;
+    font-weight: 700;
+  }
+  .nav-pill.cart-btn.activo:hover {
+    background: #158a3e !important;
+  }
+
+  /* Items dentro del menú desplegable */
+  .mega-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: .55rem .7rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--texto);
+    text-align: left;
+    cursor: pointer;
+    font-size: .92rem;
+    text-decoration: none;
+    transition: background .12s, color .12s;
+  }
+  .mega-item:hover { background: #f0f4ff; }
+
+  /* Seleccionado dentro del menú: amarillo con letra negra y borde */
+  .mega-item.activo {
+    background: #ffd21f;
+    color: #1b2233;
+    border-color: #d9ab00;
+    font-weight: 800;
+  }
+
+  .ver-todo-item {
+    font-weight: 800;
+    color: #000;
+    margin-top: .4rem;
+  }
+  .ver-todo-item:hover {
+    background: #f0f4ff;
+    color: var(--azul);
+  }
+
+  @media (max-width: 768px) {
+    #mega-menu > .container {
+      grid-template-columns: 1fr !important;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    #mega-menu > .container > div {
+      border-right: none !important;
+      border-bottom: 1px solid var(--borde);
+      padding: .75rem 1rem !important;
+    }
+  }
+  @media (min-width: 1600px) {
+    .container { max-width: 1500px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  }
+</style>
+
+<script is:inline define:vars={{ arbol, categoriasOrdenadas }}>
+  function slugify(texto) {
+    return String(texto)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  const btnCat = document.getElementById('btn-categorias');
+  const mega = document.getElementById('mega-menu');
+  const colCat = document.getElementById('col-cat');
+  const colSub = document.getElementById('col-sub');
+  const colSubSub = document.getElementById('col-subsub');
+  const tituloCol2 = document.getElementById('titulo-col2');
+  const tituloCol3 = document.getElementById('titulo-col3');
+
+  let categoriaActiva = categoriasOrdenadas[0] || null;
+  let subActiva = null;
+
+  (function initDesdeURL() {
+    const path = window.location.pathname;
+    if (path.startsWith('/catalogo/')) {
+      const slugActual = path.replace('/catalogo/', '');
+      const catEncontrada = categoriasOrdenadas.find(c => slugify(c) === slugActual);
+      if (catEncontrada) categoriaActiva = catEncontrada;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const subUrl = params.get('sub');
+    if (categoriaActiva && subUrl) {
+      const subs = Object.keys(arbol[categoriaActiva] || {});
+      const subEncontrada = subs.find(s => s.toLowerCase() === subUrl.toLowerCase());
+      if (subEncontrada) subActiva = subEncontrada;
+    }
+    if (categoriaActiva && !subActiva) {
+      const subs = Object.keys(arbol[categoriaActiva] || {}).sort();
+      subActiva = subs[0] || null;
+    }
+  })();
+
+  function crearItem(texto, onClick, href, esActivo) {
+    const li = document.createElement('li');
+    if (href) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.className = 'mega-item' + (esActivo ? ' activo' : '');
+      a.textContent = texto;
+      li.appendChild(a);
+    } else {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mega-item' + (esActivo ? ' activo' : '');
+      b.innerHTML = `<span>${texto}</span><span>▸</span>`;
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClick();
+      });
+      li.appendChild(b);
+    }
+    return li;
+  }
+
+  function renderCategorias() {
+    colCat.innerHTML = '';
+    categoriasOrdenadas.forEach(cat => {
+      const li = crearItem(cat, () => {
+        categoriaActiva = cat;
+        const subs = Object.keys(arbol[categoriaActiva] || {}).sort();
+        subActiva = subs[0] || null;
+        renderCategorias();
+        renderSubcategorias();
+        renderSubSub();
+      }, null, cat === categoriaActiva);
+      colCat.appendChild(li);
+    });
+  }
+
+  function renderSubcategorias() {
+    colSub.innerHTML = '';
+    if (!categoriaActiva) return;
+    tituloCol2.textContent = categoriaActiva;
+    const subs = Object.keys(arbol[categoriaActiva] || {}).sort();
+    subs.forEach(sub => {
+      const li = crearItem(sub, () => {
+        subActiva = sub;
+        renderSubcategorias();
+        renderSubSub();
+      }, null, sub === subActiva);
+      colSub.appendChild(li);
+    });
+
+    const slug = slugify(categoriaActiva);
+    const liVerTodoCat = document.createElement('li');
+    liVerTodoCat.innerHTML = `<a href="/catalogo/${slug}" class="mega-item ver-todo-item">Ver todo</a>`;
+    colSub.appendChild(liVerTodoCat);
+  }
+
+  function renderSubSub() {
+    colSubSub.innerHTML = '';
+    if (!categoriaActiva || !subActiva) return;
+    tituloCol3.textContent = subActiva;
+    const subsubs = Array.from(arbol[categoriaActiva]?.[subActiva] || []).sort();
+    subsubs.forEach(ss => {
+      const slug = slugify(categoriaActiva);
+      const url = `/catalogo/${slug}?sub=${encodeURIComponent(subActiva)}&subsub=${encodeURIComponent(ss)}`;
+      const li = crearItem(ss, null, url, false);
+      colSubSub.appendChild(li);
+    });
+  }
+
+  btnCat.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const abierto = mega.style.display === 'block';
+    mega.style.display = abierto ? 'none' : 'block';
+    btnCat.classList.toggle('activo', !abierto);
+    btnCat.setAttribute('aria-expanded', String(!abierto));
+    if (!abierto) {
+      renderCategorias();
+      renderSubcategorias();
+      renderSubSub();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const dentro = e.composedPath().some(el => el === mega || el === btnCat);
+    if (!dentro) {
+      mega.style.display = 'none';
+      btnCat.classList.remove('activo');
+      btnCat.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  const path = window.location.pathname.replace(/\/$/, '') || '/';
+  document.querySelectorAll('[data-nav-link]').forEach(el => {
+    const href = (el.getAttribute('href') || '').replace(/\/$/, '') || '/';
+    if (href === path) el.classList.add('activo');
+  });
+</script>

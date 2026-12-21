@@ -1,0 +1,153 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import stockDataRaw from '../../data/stock.json';
+
+const stockData = stockDataRaw as Record<string, number>;
+
+function slugify(texto: string) {
+  return String(texto)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export async function getStaticPaths() {
+  const articulos = await getCollection('articulos');
+  return articulos.map(art => ({ params: { id: art.id }, props: { art } }));
+}
+
+const { art } = Astro.props;
+const skuReal = art.data.sku || art.id;
+const barcodeReal = art.data.barcode || skuReal;
+const stock = stockData[skuReal] ?? 0;
+const categoriaSlug = slugify(art.data.category);
+---
+<Layout title={art.data.title}>
+  <Header />
+  <main class="container" style="padding: 2rem 1rem;" data-product-sku={skuReal} data-product-barcode={barcodeReal}>
+    <p><a href={`/catalogo/${categoriaSlug}`}>← Volver a {art.data.category}</a></p>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:2rem; background:#fff; padding:1.5rem; border-radius:10px;">
+      <img src={art.data.image || '/images/logo.png'} alt={art.data.title} style="width:100%; max-height:420px; object-fit:contain;" />
+
+      <div>
+        <div style="display:flex; gap:.4rem; margin-bottom:.5rem;">
+          <span class="badge">{art.data.category}</span>
+          {art.data.offer && <span class="badge">OFERTA</span>}
+        </div>
+
+        <h1 style="margin:.2rem 0;">{art.data.title}</h1>
+        <p><strong>Código:</strong> {skuReal}</p>
+
+        <div style="margin:.5rem 0;">
+          <strong>Código de barras:</strong><br />
+          <img
+            class="barcode-img"
+            data-barcode={barcodeReal}
+            alt="Código de barras"
+            style="max-width:180px; height:auto; margin-top:.25rem; display:block;"
+          />
+        </div>
+
+        <p><strong>Marca:</strong> {art.data.brand || 'Garabato'}</p>
+        {art.data.subcategory && <p><strong>Subcategoría:</strong> {art.data.subcategory}</p>}
+        {art.data.subsubcategory && <p><strong>Tipo:</strong> {art.data.subsubcategory}</p>}
+
+        <p class="price" style="font-size:2rem;">
+          {art.data.consultarPrecio || art.data.price === 0
+            ? 'Consultar precio'
+            : `$${art.data.price.toLocaleString('es-AR')}`}
+        </p>
+        <p style="color:{stock > 0 ? '#2a7a2a' : '#b00020'}; font-weight:700;">
+          {stock > 0 ? `Stock disponible: ${stock} unidades` : 'Sin stock'}
+        </p>
+
+        <button
+          class="btn btn-agregar"
+          disabled={stock <= 0}
+          data-id={art.id}
+          data-sku={skuReal}
+          data-barcode={barcodeReal}
+          data-title={art.data.title}
+          data-price={art.data.price}
+          data-image={art.data.image || '/images/logo.png'}
+        >
+          {stock > 0 ? '🛒 Agregar al carrito' : 'Sin stock'}
+        </button>
+
+        <a
+          href="https://wa.me/5493815794479"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-amarillo"
+          style="margin-left:.5rem;"
+          data-wa-sku={skuReal}
+        >
+          Consultar por WhatsApp
+        </a>
+
+        <p style="margin-top:1.2rem;">{art.data.description}</p>
+
+        {art.data.characteristics.length > 0 && (
+          <>
+            <h3>Características del producto</h3>
+            <ul>
+              {art.data.characteristics.map(c => <li>{c}</li>)}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  </main>
+  <Footer />
+
+  <script is:inline src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      // Dibujar código de barras en formato barras (sin números)
+      document.querySelectorAll('img.barcode-img[data-barcode]').forEach(img => {
+        const cod = (img.dataset.barcode || '').trim();
+        if (!window.JsBarcode || !cod) return;
+        const canvas = document.createElement('canvas');
+        const esEan13 = /^\d{12,13}$/.test(cod);
+        const opts = {
+          format: esEan13 ? 'EAN13' : 'CODE128',
+          width: 1.6,
+          height: 45,
+          displayValue: false,
+          margin: 2,
+          background: '#ffffff',
+          lineColor: '#000000'
+        };
+        try {
+          JsBarcode(canvas, cod, opts);
+          img.src = canvas.toDataURL('image/png');
+        } catch {
+          try {
+            JsBarcode(canvas, cod, { ...opts, format: 'CODE128' });
+            img.src = canvas.toDataURL('image/png');
+          } catch {}
+        }
+      });
+
+      // Registrar vista y clic en WhatsApp
+      const main = document.querySelector('[data-product-sku]');
+      const sku = main?.dataset.productSku;
+      if (!sku) return;
+      const key = encodeURIComponent(sku.replace(/[^a-zA-Z0-9_-]/g, '_'));
+
+      fetch(`https://api.countapi.xyz/hit/garabato-vistas/${key}`).catch(() => {});
+
+      document.querySelectorAll('[data-wa-sku]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fetch(`https://api.countapi.xyz/hit/garabato-vendidos/${key}`).catch(() => {});
+        });
+      });
+    });
+  </script>
+</Layout>

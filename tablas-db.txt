@@ -1,0 +1,488 @@
+Total de tablas en sistema.db: 20
+
+--- Tabla: proveedores ---
+Columnas: id, codigo, razon_social, cuit, condicion_iva, telefono, email, domicilio, localidad, provincia, rubro, condicion_pago, limite_credito, descuento, observaciones, activo, fecha_alta, usuario
+Muestra: [
+  {
+    "id": 1,
+    "codigo": "1",
+    "razon_social": "Proveedores varios",
+    "cuit": null,
+    "condicion_iva": null,
+    "telefono": null,
+    "email": null,
+    "domicilio": null,
+    "localidad": null,
+    "provincia": null,
+    "rubro": "Varios",
+    "condicion_pago": "Contado",
+    "limite_credito": 0,
+    "descuento": 0,
+    "observaciones": null,
+    "activo": 1,
+    "fecha_alta": "2026-12-10 06:44:49",
+    "usuario": "SISTEMA"
+  },
+  {
+    "id": 4,
+    "codigo": "2",
+    "razon_social": "proveedor pendiente",
+    "cuit": "",
+    "condicion_iva": "",
+    "telefono": "",
+    "email": "",
+    "domicilio": "",
+    "localidad": "",
+    "provincia": "",
+    "rubro": "",
+    "condicion_pago": "Contado",
+    "limite_credito": 0,
+    "descuento": 0,
+    "observaciones": "",
+    "activo": 1,
+    "fecha_alta": "2026-12-11 09:30:36",
+    "usuario": "Emilia"
+  }
+]
+
+--- Tabla: articulos ---
+Columnas: id, codigo, descripcion, marca, rubro, vehiculo, compatibilidad, cod_original, cod_equivalente, proveedor_id, costo, margen, precio, iva, stock_actual, stock_minimo, ubicacion, activo, imagen, unidad, usuario, cod_barras, fecha_alta
+Muestra: [
+  {
+    "id": 1432,
+    "codigo": "1",
+    "descripcion": "Bic x12",
+    "marca": null,
+    "rubro": "Lapices",
+    "vehiculo": null,
+    "compatibilidad": null,
+    "cod_original": "1",
+    "cod_equivalente": null,
+    "proveedor_id": 4,
+    "costo": 1000,
+    "margen": 50,
+    "precio": 1500,
+    "iva": "21",
+    "stock_actual": 5,
+    "stock_minimo": 0,
+    "ubicacion": null,
+    "activo": 1,
+    "imagen": null,
+    "unidad": null,
+    "usuario": "Emilia",
+    "cod_barras": null,
+    "fecha_alta": "2026-12-11 09:29:58"
+  },
+  {
+    "id": 1433,
+    "codigo": "2",
+    "descripcion": "lapicera skycolor x10",
+    "marca": null,
+    "rubro": null,
+    "vehiculo": null,
+    "compatibilidad": null,
+    "cod_original": "2",
+    "cod_equivalente": null,
+    "proveedor_id": 4,
+    "costo": 0,
+    "margen": 0,
+    "precio": 1500,
+    "iva": "21",
+    "stock_actual": 5,
+    "stock_minimo": 0,
+    "ubicacion": null,
+    "activo": 1,
+    "imagen": null,
+    "unidad": null,
+    "usuario": "Emilia",
+    "cod_barras": "720665915807",
+    "fecha_alta": "2026-12-11 09:29:58"
+  }
+]
+
+--- Tabla: clientes ---
+Columnas: id, codigo, nombre, cuit, condicion_iva, telefono, email, domicilio, localidad, limite_credito, observaciones, activo, forma_pago, doc_tipo, usuario, fecha_alta
+Muestra: [
+  {
+    "id": 1,
+    "codigo": "1",
+    "nombre": "Consumidor final",
+    "cuit": null,
+    "condicion_iva": "Consumidor Final",
+    "telefono": null,
+    "email": null,
+    "domicilio": null,
+    "localidad": null,
+    "limite_credito": 0,
+    "observaciones": null,
+    "activo": 1,
+    "forma_pago": "Contado",
+    "doc_tipo": null,
+    "usuario": "SISTEMA",
+    "fecha_alta": "2026-12-10 00:00:00"
+  },
+  {
+    "id": 3,
+    "codigo": "2",
+    "nombre": "caro ovejero",
+    "cuit": "",
+    "condicion_iva": "",
+    "telefono": "",
+    "email": "",
+    "domicilio": "",
+    "localidad": "",
+    "limite_credito": 0,
+    "observaciones": "",
+    "activo": 1,
+    "forma_pago": "Contado",
+    "doc_tipo": "",
+    "usuario": "Emilia",
+    "fecha_alta": "2026-12-11 12:00:21"
+  }
+]
+
+--- Tabla: compras ---
+Columnas: id, fecha, proveedor_id, comprobante, total, pago, obs, anulada, descuento, usuario, cta_cte, vencimiento, anulada_por, reactivada, activada_por
+Muestra: [
+  {
+    "id": 4,
+    "fecha": "2026-12-12 12:43:15",
+    "proveedor_id": 4,
+    "comprobante": "0003",
+    "total": 72800,
+    "pago": "Contado",
+    "obs": "",
+    "anulada": 0,
+    "descuento": 0,
+    "usuario": "Emilia",
+    "cta_cte": 0,
+    "vencimiento": null,
+    "anulada_por": null,
+    "reactivada": 0,
+    "activada_por": null
+  },
+  {
+    "id": 5,
+    "fecha": "2026-12-12 13:37:38",
+    "proveedor_id": 4,
+    "comprobante": "51661",
+    "total": 33700,
+    "pago": "Contado",
+    "obs": "",
+    "anulada": 0,
+    "descuento": 0,
+    "usuario": "Emilia",
+    "cta_cte": 0,
+    "vencimiento": null,
+    "anulada_por": null,
+    "reactivada": 0,
+    "activada_por": null
+  }
+]
+
+--- Tabla: compras_det ---
+Columnas: id, compra_id, articulo_id, descripcion, cantidad, costo
+Muestra: [
+  {
+    "id": 7,
+    "compra_id": 4,
+    "articulo_id": 2656,
+    "descripcion": "ZERIÑHO CROMO DORADO",
+    "cantidad": 3,
+    "costo": 5200
+  },
+  {
+    "id": 8,
+    "compra_id": 4,
+    "articulo_id": 2657,
+    "descripcion": "ZERIÑHO CROMO PLATEADO",
+    "cantidad": 3,
+    "costo": 5200
+  }
+]
+
+--- Tabla: ventas ---
+Columnas: id, fecha, cliente_id, total, pago, obs, anulada, descuento, cae, cae_vto, cbte_tipo, cbte_pto, cbte_nro, doc_tipo, doc_nro, cond_iva_rec, arca_entorno, cbte_fecha, usuario, cta_cte, vencimiento, anulada_por, recargo, cuotas, interes, tarjeta, reactivada, activada_por
+Muestra: [
+  {
+    "id": 7,
+    "fecha": "2026-12-11 12:02:49",
+    "cliente_id": null,
+    "total": 9600,
+    "pago": "Contado",
+    "obs": "",
+    "anulada": 0,
+    "descuento": 0,
+    "cae": null,
+    "cae_vto": null,
+    "cbte_tipo": null,
+    "cbte_pto": null,
+    "cbte_nro": null,
+    "doc_tipo": null,
+    "doc_nro": null,
+    "cond_iva_rec": null,
+    "arca_entorno": null,
+    "cbte_fecha": null,
+    "usuario": "Emilia",
+    "cta_cte": 0,
+    "vencimiento": null,
+    "anulada_por": null,
+    "recargo": 0,
+    "cuotas": null,
+    "interes": null,
+    "tarjeta": null,
+    "reactivada": 0,
+    "activada_por": null
+  },
+  {
+    "id": 8,
+    "fecha": "2026-12-11 12:03:28",
+    "cliente_id": null,
+    "total": 4000,
+    "pago": "Transferencia",
+    "obs": "",
+    "anulada": 0,
+    "descuento": 0,
+    "cae": null,
+    "cae_vto": null,
+    "cbte_tipo": null,
+    "cbte_pto": null,
+    "cbte_nro": null,
+    "doc_tipo": null,
+    "doc_nro": null,
+    "cond_iva_rec": null,
+    "arca_entorno": null,
+    "cbte_fecha": null,
+    "usuario": "Emilia",
+    "cta_cte": 0,
+    "vencimiento": null,
+    "anulada_por": null,
+    "recargo": 0,
+    "cuotas": null,
+    "interes": null,
+    "tarjeta": null,
+    "reactivada": 0,
+    "activada_por": null
+  }
+]
+
+--- Tabla: ventas_det ---
+Columnas: id, venta_id, articulo_id, descripcion, cantidad, precio, costo, descuento
+Muestra: [
+  {
+    "id": 9,
+    "venta_id": 7,
+    "articulo_id": 2817,
+    "descripcion": "MOÑO ROJO CON PELUCHE-27X22",
+    "cantidad": 1,
+    "precio": 9600,
+    "costo": 6000,
+    "descuento": 0
+  },
+  {
+    "id": 10,
+    "venta_id": 8,
+    "articulo_id": 2834,
+    "descripcion": "PISTOLA DE BURBUJAS",
+    "cantidad": 1,
+    "precio": 4000,
+    "costo": 1500,
+    "descuento": 0
+  }
+]
+
+--- Tabla: stock_mov ---
+Columnas: id, fecha, articulo_id, tipo, cantidad, referencia, obs, usuario, inventario
+Muestra: [
+  {
+    "id": 1446,
+    "fecha": "2026-12-11 09:31:22",
+    "articulo_id": 1432,
+    "tipo": "Stock inicial",
+    "cantidad": 5,
+    "referencia": "",
+    "obs": "Carga general",
+    "usuario": "Emilia",
+    "inventario": null
+  },
+  {
+    "id": 1447,
+    "fecha": "2026-12-11 09:31:22",
+    "articulo_id": 1433,
+    "tipo": "Stock inicial",
+    "cantidad": 5,
+    "referencia": "",
+    "obs": "Carga general",
+    "usuario": "Emilia",
+    "inventario": null
+  }
+]
+
+--- Tabla: ctacte ---
+Columnas: id, fecha, tipo_ent, entidad_id, concepto, ref, debe, haber, usuario, vencimiento, anulado, grupo, cancela, pago, saldado
+Muestra: [
+  {
+    "id": 12,
+    "fecha": "2026-12-18 11:06:46",
+    "tipo_ent": "P",
+    "entidad_id": 5,
+    "concepto": "Crédito a favor nuestro (pago adelantado) ",
+    "ref": "PAGO",
+    "debe": 32760,
+    "haber": 0,
+    "usuario": "Emilia",
+    "vencimiento": null,
+    "anulado": null,
+    "grupo": "110",
+    "cancela": "",
+    "pago": null,
+    "saldado": null
+  }
+]
+
+--- Tabla: caja ---
+Columnas: id, fecha, tipo, concepto, importe, medio, ref, usuario, grupo
+Muestra: [
+  {
+    "id": 13,
+    "fecha": "2026-12-11 12:02:49",
+    "tipo": "Ingreso",
+    "concepto": "Venta Nº 7",
+    "importe": 9600,
+    "medio": "Contado",
+    "ref": "V7",
+    "usuario": "Emilia",
+    "grupo": null
+  },
+  {
+    "id": 14,
+    "fecha": "2026-12-11 12:03:28",
+    "tipo": "Ingreso",
+    "concepto": "Venta Nº 8",
+    "importe": 4000,
+    "medio": "Transferencia",
+    "ref": "V8",
+    "usuario": "Emilia",
+    "grupo": null
+  }
+]
+
+--- Tabla: config ---
+Columnas: clave, valor
+Muestra: [
+  {
+    "clave": "medios_importados",
+    "valor": "1"
+  },
+  {
+    "clave": "subpant_aprendidas",
+    "valor": "{\"NUEVO USUARIO\": \"Nuevo Usuario\", \"ACTUALIZAR\": \"Actualizar\", \"APLICAR\": \"Aplicar\", \"TEXTOS DE LA PANTALLA\": \"TEXTOS DE LA PANTALLA\", \"FUENTE - NOMBRE DE LA PANTALLA\": \"Fuente pantalla|nombre_pantalla\", \"MODO VISUAL\": \"Modo visual\", \"RESOLUCIÓN DE ESTA PANTALLA\": \"Resolución de esta pantalla\", \"COLOR PARA BOTONES\": \"COLOR PARA BOTONES\", \"MODIFICACIÓN DE PANTALLA\": \"Modificación de pantalla\", \"CONFIGURACIÓN MENÚ PRINCIPAL\": \"Configuración menú principal\", \"FUENTE - MENÚ PRINCIPAL\": \"Menú principal|Fuente\", \"COLOR PARA TABLA\": \"COLOR PARA TABLA\", \"FUENTE - TEXTOS DE LA PANTALLA\": \"Fuente pantalla|textos\", \"FUENTE - COLOR PARA BOTONES\": \"Fuente pantalla|botones_sel\", \"COLOR DE BOTONES\": \"Color de botones\", \"FUENTE - TEXTO BARRA\": \"Fuente pantalla|texto_barra\", \"COLOR DE TABLA\": \"Color de tabla\", \"FUENTE TABLA\": \"Fuente tabla\", \"FUENTE - TEXTO REGISTRO\": \"Fuente pantalla|texto_registro\", \"FALTA UN DATO\": \"Falta un dato\", \"DESDE FECHA - CAJA DIARIA\": \"Calendario\", \"ANULAR\": \"Anular\", \"CONFIGURAR IMPRESIONES\": \"CONFIGURAR IMPRESIONES\", \"IMPORTAR DATOS\": \"Importar datos\", \"CARGAR GRAL.\": \"Cargar GRAL.\", \"STOCK INSUFICIENTE\": \"STOCK INSUFICIENTE\", \"SIN PROVEEDOR\": \"Sin proveedor\", \"FORMATO DE TABLA\": \"FORMATO DE TABLA\", \"FUENTE - NOMBRE DE TABLA\": \"Fuente pantalla|nombre_tabla\", \"CUENTA CORRIENTE\": \"CUENTA CORRIENTE\", \"NO SE PUDO GUARDAR\": \"No se pudo guardar\", \"CRÉDITO A FAVOR\": \"Crédito a favor\", \"FACTURACIÓN ARCA/AFIP\": \"Facturación ARCA/AFIP\", \"TEXTO GENERAL\": \"Texto general\", \"FUENTE PANTALLA\": \"Fuente pantalla\", \"REGISTRO DEL SISTEMA\": \"Registro del Sistema\", \"DAR DE BAJA\": \"Dar de baja\", \"FUENTE - TEXTO BOTONES\": \"Fuente pantalla|texto_botones\", \"ELIMINAR\": \"Eliminar\", \"TARJETAS DE DEBITO\": \"TARJETAS DE DEBITO\", \"NUEVA OPCION\": \"NUEVA OPCION\", \"EDITAR OPCION\": \"EDITAR OPCION\", \"ELIMINAR OPCION\": \"ELIMINAR OPCION\", \"TRANSFERENCIA\": \"TRANSFERENCIA\", \"NUEVA CUENTA\": \"NUEVA CUENTA\", \"NUEVO BOTÓN DE FORMA DE PAGO\": \"NUEVO BOTÓN DE FORMA DE PAGO\", \"MEDIOS DE PAGO QR\": \"MEDIOS DE PAGO QR\", \"EDITAR\": \"Editar\", \"MODIFICACION DEL TEXTO\": \"MODIFICACION DEL TEXTO\", \"MODIFICAR EL NOMBRE DEL BOTON\": \"MODIFICAR EL NOMBRE DEL BOTON\", \"WIPE DATOS\": \"Wipe Datos\", \"WIPE DATA\": \"Wipe Data\", \"LISTADO VISTA PREVIA\": \"Listado Vista previa\", \"ANULAR ARTÍCULO\": \"Anular artículo\", \"IMPRIMIR\": \"Imprimir\", \"MODIFICACIÓN DEL USUARIO\": \"Modificación del Usuario\", \"TAMAÑO\": \"Tamaño\", \"PRECIO MENOR QUE EL COSTO\": \"Precio menor que el costo\", \"SIN PRECIO DE VENTA\": \"Sin precio de venta\", \"RESOLUCIÓN\": \"Resolución\", \"COMPRAS REGISTRADAS\": \"Compras registradas\", \"IMPRESIONES\": \"Impresiones\", \"CÓDIGO EXISTENTE\": \"Código existente\"}"
+  }
+]
+
+--- Tabla: usuarios ---
+Columnas: id, nombre, codigo, habilitado, fecha_inhab
+Muestra: [
+  {
+    "id": 1,
+    "nombre": "Emilia",
+    "codigo": "0",
+    "habilitado": 1,
+    "fecha_inhab": null
+  },
+  {
+    "id": 2,
+    "nombre": "Luz",
+    "codigo": "1234",
+    "habilitado": 1,
+    "fecha_inhab": null
+  }
+]
+
+--- Tabla: opciones_lista ---
+Columnas: tabla, col, valor
+Muestra: [
+  {
+    "tabla": "articulos",
+    "col": "rubro",
+    "valor": "VELAS"
+  },
+  {
+    "tabla": "articulos",
+    "col": "rubro",
+    "valor": "HALLOWEEN"
+  }
+]
+
+--- Tabla: medios_pago ---
+Columnas: id, tipo, nombre, condicion, dias, sistema
+Muestra: [
+  {
+    "id": 1,
+    "tipo": "C",
+    "nombre": "Contado",
+    "condicion": "contado",
+    "dias": 0,
+    "sistema": 1
+  },
+  {
+    "id": 2,
+    "tipo": "C",
+    "nombre": "Tarjeta",
+    "condicion": "contado",
+    "dias": 0,
+    "sistema": 1
+  }
+]
+
+--- Tabla: cuotas_tarjeta ---
+Columnas: id, cuotas, interes
+Muestra: [
+  {
+    "id": 1,
+    "cuotas": 1,
+    "interes": 10
+  },
+  {
+    "id": 2,
+    "cuotas": 3,
+    "interes": 15
+  }
+]
+
+--- Tabla: tarjetas_credito ---
+Columnas: id, nombre
+Muestra: [
+  {
+    "id": 1,
+    "nombre": "Visa"
+  },
+  {
+    "id": 2,
+    "nombre": "Naranja X"
+  }
+]
+
+--- Tabla: medios_pago_detalle ---
+Columnas: id, tipo, nombre
+Muestra: [
+  {
+    "id": 1,
+    "tipo": "debito",
+    "nombre": "Visa Débito"
+  },
+  {
+    "id": 2,
+    "tipo": "debito",
+    "nombre": "Mastercard Débito"
+  }
+]
+
+--- Tabla: cuentas_transferencia ---
+Columnas: id, alias, cbu, banco
+Muestra: []
+
+--- Tabla: vencimientos ---
+Columnas: id, alta, vence, concepto, importe, usuario, tipo
+Muestra: []
+

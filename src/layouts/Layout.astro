@@ -1,0 +1,93 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Librería Garabato</title>
+    <style is:global>
+      :root {
+        --azul: #184ae8;
+        --azul-oscuro: #0f33a8;
+        --amarillo: #ffd21f;
+        --gris-fondo: #f4f6fb;
+        --texto: #1b2233;
+        --borde: #e2e6f0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--gris-fondo);
+        color: var(--texto);
+      }
+      a { color: inherit; text-decoration: none; }
+      .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+      .btn {
+        display: inline-block;
+        background: var(--azul);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: .65rem 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+      }
+      .btn:hover { background: var(--azul-oscuro); }
+      .btn:disabled { background: #aab3c5; cursor: not-allowed; }
+      .btn-amarillo {
+        background: var(--amarillo);
+        color: #1b2233;
+      }
+      .btn-amarillo:hover { background: #e6bc12; }
+      .badge {
+        display: inline-block;
+        background: var(--amarillo);
+        color: #1b2233;
+        font-size: .72rem;
+        font-weight: 700;
+        padding: .15rem .5rem;
+        border-radius: 999px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        padding: .9rem;
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+      }
+      .card img {
+        width: 100%;
+        height: 170px;
+        object-fit: contain;
+        background: #fff;
+      }
+      .price {
+        color: var(--azul);
+        font-weight: 800;
+        font-size: 1.15rem;
+        margin-top: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <slot />
+    <script is:inline src="/scripts/cart.js"></script>
+  </body>
+</html>

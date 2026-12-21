@@ -1,0 +1,58 @@
+backend:
+  name: git-gateway
+  branch: master
+
+locale: es
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: "articulos"
+    label: "Productos"
+    label_singular: "Producto"
+    folder: "src/content/articulos"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nombre del artículo", name: "title", widget: "string" }
+      - { label: "Código / SKU", name: "sku", widget: "string", required: false, hint: "Ej: GAR-0001 (debe coincidir con tu sistema de stock)" }
+      - { label: "Código de barra", name: "barcode", widget: "string", required: false, hint: "Código de barra real para facturar (se sincroniza desde sistema.db)" }
+      - label: "Categoría"
+        name: "category"
+        widget: "select"
+        options:
+          - "Escritura"
+          - "Artística"
+          - "Escolar y Cuadernos"
+          - "Oficina"
+          - "Manualidades"
+          - "Fiestas y Regalería"
+          - "Descartables y Bolsas"
+          - "Regalería y Novedades"
+          - "Librería"
+      - { label: "Subcategoría", name: "subcategory", widget: "string", required: false, hint: "Ej: Cuadernos y blocks" }
+      - { label: "Sub-subcategoría (3er nivel)", name: "subsubcategory", widget: "string", required: false, hint: "Ej: Cuadernos y repuestos" }
+      - { label: "Marca", name: "brand", widget: "string", required: false, default: "Garabato" }
+      - { label: "Precio ($)", name: "price", widget: "number", value_type: "float", required: false, default: 0 }
+      - { label: "¿Consultar precio?", name: "consultarPrecio", widget: "boolean", default: false, hint: "Si se marca, en la web mostrará 'Consultar precio'" }
+      - { label: "¿Es oferta?", name: "offer", widget: "boolean", default: false }
+      - { label: "¿Es novedad?", name: "novedad", widget: "boolean", default: false }
+      - { label: "Imagen principal", name: "image", widget: "image", required: false }
+      - { label: "Descripción", name: "description", widget: "text" }
+      - label: "Características"
+        name: "characteristics"
+        widget: "list"
+        required: false
+        field: { label: "Dato", name: "item", widget: "string", hint: "Ej: Color: Niquelado" }
+
+  - name: "categorias"
+    label: "Categorías"
+    label_singular: "Categoría"
+    folder: "src/content/categorias"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nombre", name: "title", widget: "string" }
+      - { label: "Descripción", name: "description", widget: "text", required: false }
+      - { label: "Imagen de la categoría", name: "image", widget: "image", required: false }

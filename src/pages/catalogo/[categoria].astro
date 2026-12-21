@@ -1,0 +1,307 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import stockDataRaw from '../../data/stock.json';
+
+const stockData = stockDataRaw as Record<string, number>;
+
+function slugify(texto: string) {
+  return String(texto)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export async function getStaticPaths() {
+  const categorias = await getCollection('categorias');
+  return [
+    { params: { categoria: 'todos' }, props: { nombre: 'Todos los artículos', slugFiltro: 'todos' } },
+    { params: { categoria: 'ofertas' }, props: { nombre: 'Ofertas', slugFiltro: 'ofertas' } },
+    { params: { categoria: 'novedades' }, props: { nombre: 'Novedades', slugFiltro: 'novedades' } },
+    ...categorias.map(cat => ({
+      params: { categoria: cat.id },
+      props: { nombre: cat.data.title, slugFiltro: cat.id },
+    })),
+  ];
+}
+
+const { categoria } = Astro.params;
+const { nombre, slugFiltro } = Astro.props;
+const todos = await getCollection('articulos');
+
+const articulos = todos.filter(a => {
+  if (categoria === 'todos') return true;
+  if (categoria === 'ofertas') return a.data.offer;
+  if (categoria === 'novedades') return a.data.novedad;
+  return slugify(a.data.category) === categoria;
+});
+
+const marcas = Array.from(new Set(articulos.map(a => a.data.brand || 'Garabato'))).sort();
+const subcategorias = Array.from(new Set(articulos.map(a => a.data.subcategory || 'Varios'))).sort();
+---
+<Layout title={nombre}>
+  <Header />
+
+  <main class="container" style="padding: 1.5rem 1rem;">
+    <div style="display:grid; grid-template-columns: 240px 1fr; gap:1.5rem; align-items:start;" class="layout-catalogo">
+      <aside style="background:#fff; border:1px solid var(--borde); border-radius:10px; padding:1rem;">
+        <h3 style="margin:0 0 .75rem; font-size:1.05rem;">Filtros</h3>
+        <a href={`/catalogo/${slugFiltro}`} id="limpiar-filtros" style="display:none; color:#c00; font-size:.85rem; margin-bottom:.75rem;">Eliminar filtros</a>
+
+        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Subcategoría</strong>
+          <div id="filtros-subs" style="display:flex; flex-direction:column; gap:.3rem;">
+            {subcategorias.map(sub => (
+              <button type="button" class="filtro-btn" data-filtro-sub={sub}>{sub}</button>
+            ))}
+          </div>
+          <div id="filtros-subsub" style="display:flex; flex-direction:column; gap:.3rem; margin-top:.5rem;"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Marcas</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:.35rem;">
+            {marcas.map(m => (
+              <button type="button" class="filtro-btn" data-filtro-marca={m}>{m}</button>
+            ))}
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Promociones</strong>
+          <button type="button" class="filtro-btn" data-filtro-oferta="1">Solo ofertas</button>
+        </div>
+
+        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Precios</strong>
+          <button type="button" class="filtro-btn" data-filtro-precio="0-5000">Hasta $5.000</button>
+          <button type="button" class="filtro-btn" data-filtro-precio="5000-15000">$5.000 a $15.000</button>
+          <button type="button" class="filtro-btn" data-filtro-precio="15000+">Más de $15.000</button>
+        </div>
+      </aside>
+
+      <section>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <h1 style="margin:0;">{nombre}</h1>
+            <p id="contador-resultados" style="margin:.25rem 0 0; color:#555;">{articulos.length} resultados</p>
+          </div>
+
+          <label style="font-size:.9rem;">
+            Ordenar por:
+            <select id="ordenar-productos" style="padding:.4rem; border-radius:6px; border:1px solid var(--borde);">
+              <option value="relevancia">Relevancia</option>
+              <option value="stock">Con Stock</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid" id="grid-productos">
+          {articulos.map(art => (
+            <ProductCard articulo={art} stock={stockData[art.data.sku || art.id] ?? 0} />
+          ))}
+        </div>
+
+        <p id="sin-resultados" style="display:none; background:#fff; padding:1.5rem; border-radius:8px; text-align:center;">
+          No se encontraron productos con los filtros seleccionados.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <Footer />
+
+  <style is:global>
+    @media (max-width: 800px) {
+      .layout-catalogo { grid-template-columns: 1fr !important; }
+    }
+    .filtro-btn {
+      text-align: left;
+      background: #f4f6fb;
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      padding: .4rem .6rem;
+      font-size: .86rem;
+      cursor: pointer;
+      color: var(--texto);
+    }
+    .filtro-btn:hover { background: #e8efff; }
+    .filtro-btn.activo {
+      background: #184ae8;
+      color: #fff;
+      border-color: #184ae8;
+      font-weight: 700;
+    }
+  </style>
+
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(location.search);
+      let filtroQ = (params.get('q') || '').trim().toLowerCase();
+      let filtroSub = params.get('sub') || '';
+      let filtroSubSub = params.get('subsub') || '';
+      let filtroMarca = '';
+      let filtroOferta = false;
+      let filtroPrecio = '';
+
+      const cards = Array.from(document.querySelectorAll('[data-product-card]'));
+      const grid = document.getElementById('grid-productos');
+      const contador = document.getElementById('contador-resultados');
+      const sinResultados = document.getElementById('sin-resultados');
+      const limpiar = document.getElementById('limpiar-filtros');
+      const contenedorSubSub = document.getElementById('filtros-subsub');
+
+      function pintarSubSub() {
+        if (!contenedorSubSub) return;
+        contenedorSubSub.innerHTML = '';
+        if (!filtroSub) return;
+        const subsubs = Array.from(new Set(
+          cards
+            .filter(c => (c.dataset.subcategory || '').toLowerCase() === filtroSub.toLowerCase())
+            .map(c => c.dataset.subsubcategory || 'Varios')
+        )).sort();
+        subsubs.forEach(ss => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'filtro-btn' + (ss === filtroSubSub ? ' activo' : '');
+          b.textContent = ss;
+          b.addEventListener('click', () => {
+            filtroSubSub = filtroSubSub === ss ? '' : ss;
+            pintarSubSub();
+            aplicarFiltros();
+          });
+          contenedorSubSub.appendChild(b);
+        });
+      }
+
+      function aplicarFiltros() {
+        let visibles = 0;
+        cards.forEach(card => {
+          const title = (card.dataset.title || '').toLowerCase();
+          const sku = (card.dataset.sku || '').toLowerCase();
+          const cat = (card.dataset.category || '').toLowerCase();
+          const sub = card.dataset.subcategory || '';
+          const subsub = card.dataset.subsubcategory || '';
+          const marca = card.dataset.brand || '';
+          const price = Number(card.dataset.price || 0);
+          const offer = card.dataset.offer === 'true';
+
+          let ok = true;
+          if (filtroQ) {
+            ok = ok && (title.includes(filtroQ) || sku.includes(filtroQ) || cat.includes(filtroQ) || marca.toLowerCase().includes(filtroQ));
+          }
+          if (filtroSub) ok = ok && sub.toLowerCase() === filtroSub.toLowerCase();
+          if (filtroSubSub) ok = ok && subsub.toLowerCase() === filtroSubSub.toLowerCase();
+          if (filtroMarca) ok = ok && marca.toLowerCase() === filtroMarca.toLowerCase();
+          if (filtroOferta) ok = ok && offer;
+          if (filtroPrecio) {
+            if (filtroPrecio === '0-5000') ok = ok && price <= 5000;
+            if (filtroPrecio === '5000-15000') ok = ok && price >= 5000 && price <= 15000;
+            if (filtroPrecio === '15000+') ok = ok && price >= 15000;
+          }
+
+          card.style.display = ok ? '' : 'none';
+          if (ok) visibles++;
+        });
+
+        if (contador) contador.textContent = `${visibles} resultados`;
+        if (sinResultados) sinResultados.style.display = visibles === 0 ? 'block' : 'none';
+        const hayFiltro = filtroQ || filtroSub || filtroSubSub || filtroMarca || filtroOferta || filtroPrecio;
+        if (limpiar) limpiar.style.display = hayFiltro ? 'inline-block' : 'none';
+      }
+
+      function marcarActivos() {
+        document.querySelectorAll('[data-filtro-sub]').forEach(btn => {
+          btn.classList.toggle('activo', (btn.dataset.filtroSub || '').toLowerCase() === filtroSub.toLowerCase());
+        });
+        document.querySelectorAll('[data-filtro-marca]').forEach(btn => {
+          btn.classList.toggle('activo', (btn.dataset.filtroMarca || '').toLowerCase() === filtroMarca.toLowerCase());
+        });
+        document.querySelectorAll('[data-filtro-oferta]').forEach(btn => {
+          btn.classList.toggle('activo', filtroOferta);
+        });
+        document.querySelectorAll('[data-filtro-precio]').forEach(btn => {
+          btn.classList.toggle('activo', btn.dataset.filtroPrecio === filtroPrecio);
+        });
+      }
+
+      document.querySelectorAll('[data-filtro-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.filtroSub || '';
+          filtroSub = filtroSub.toLowerCase() === val.toLowerCase() ? '' : val;
+          filtroSubSub = '';
+          marcarActivos();
+          pintarSubSub();
+          aplicarFiltros();
+        });
+      });
+
+      document.querySelectorAll('[data-filtro-marca]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.filtroMarca || '';
+          filtroMarca = filtroMarca.toLowerCase() === val.toLowerCase() ? '' : val;
+          marcarActivos();
+          aplicarFiltros();
+        });
+      });
+
+      document.querySelectorAll('[data-filtro-oferta]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filtroOferta = !filtroOferta;
+          marcarActivos();
+          aplicarFiltros();
+        });
+      });
+
+      document.querySelectorAll('[data-filtro-precio]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.filtroPrecio || '';
+          filtroPrecio = filtroPrecio === val ? '' : val;
+          marcarActivos();
+          aplicarFiltros();
+        });
+      });
+
+      if (limpiar) {
+        limpiar.addEventListener('click', (e) => {
+          e.preventDefault();
+          filtroQ = '';
+          filtroSub = '';
+          filtroSubSub = '';
+          filtroMarca = '';
+          filtroOferta = false;
+          filtroPrecio = '';
+          history.replaceState(null, '', location.pathname);
+          marcarActivos();
+          pintarSubSub();
+          aplicarFiltros();
+        });
+      }
+
+      const selectOrden = document.getElementById('ordenar-productos');
+      if (selectOrden && grid) {
+        selectOrden.addEventListener('change', (e) => {
+          const modo = e.target.value;
+          const ordenados = [...cards].sort((a, b) => {
+            if (modo === 'stock') return Number(b.dataset.stock) - Number(a.dataset.stock);
+            if (modo === 'precio-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+            if (modo === 'precio-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+            return 0;
+          });
+          ordenados.forEach(card => grid.appendChild(card));
+        });
+      }
+
+      marcarActivos();
+      pintarSubSub();
+      aplicarFiltros();
+    });
+  </script>
+</Layout>

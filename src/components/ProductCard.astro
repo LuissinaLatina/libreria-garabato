@@ -1,0 +1,57 @@
+---
+const { articulo, stock } = Astro.props;
+const skuReal = articulo.data.sku || articulo.id;
+const barcodeReal = articulo.data.barcode || skuReal;
+---
+<article
+  class="card"
+  data-product-card
+  data-title={articulo.data.title.toLowerCase()}
+  data-sku={skuReal.toLowerCase()}
+  data-barcode={barcodeReal}
+  data-category={articulo.data.category}
+  data-subcategory={articulo.data.subcategory || ''}
+  data-subsubcategory={articulo.data.subsubcategory || ''}
+  data-brand={articulo.data.brand || 'Garabato'}
+  data-price={articulo.data.price}
+  data-stock={stock}
+  data-offer={String(articulo.data.offer)}
+>
+  <div style="display:flex; gap:.4rem; min-height:1.3rem;">
+    {articulo.data.offer && <span class="badge">OFERTA</span>}
+    {articulo.data.novedad && <span class="badge">NOVEDAD</span>}
+  </div>
+
+  <a href={`/producto/${articulo.id}`}>
+    <img src={articulo.data.image || '/images/logo.png'} alt={articulo.data.title} />
+  </a>
+
+  <small style="color:rgb(102, 119, 103);">
+    {articulo.data.category}{articulo.data.subcategory ? ` · ${articulo.data.subcategory}` : ''} · {articulo.data.brand || 'Garabato'}
+  </small>
+  <a href={`/producto/${articulo.id}`}><strong>{articulo.data.title}</strong></a>
+  <small>Código: {skuReal}</small>
+
+  <div class="price">
+    {articulo.data.consultarPrecio || articulo.data.price === 0
+      ? 'Consultar precio'
+      : `$${articulo.data.price.toLocaleString('es-AR')}`}
+  </div>
+  <small style="color:{stock > 0 ? '#2a7a2a' : '#b00020'};">
+    {stock > 0 ? `Stock: ${stock} unidades` : 'Sin stock'}
+  </small>
+
+  <button
+    class="btn btn-agregar"
+    style="margin-top:.5rem;"
+    disabled={stock <= 0}
+    data-id={articulo.id}
+    data-sku={skuReal}
+    data-barcode={barcodeReal}
+    data-title={articulo.data.title}
+    data-price={articulo.data.price}
+    data-image={articulo.data.image || '/images/logo.png'}
+  >
+    {stock > 0 ? '🛒 Agregar al carrito' : 'Sin stock'}
+  </button>
+</article>

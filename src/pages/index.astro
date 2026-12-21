@@ -1,0 +1,305 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import stockDataRaw from '../data/stock.json';
+
+const stockData = stockDataRaw as Record<string, number>;
+
+const articulos = await getCollection('articulos');
+const categoriasRaw = await getCollection('categorias');
+
+const categorias = categoriasRaw.map(cat => {
+  const data = cat.data as { title: string; description?: string; image?: string };
+  return {
+    id: cat.id,
+    title: data.title,
+    image: data.image || '',
+  };
+});
+
+const ofertas = articulos.filter(a => a.data.offer).slice(0, 8);
+const novedades = articulos.filter(a => a.data.novedad).slice(0, 8);
+
+const pool = articulos.slice(0, 50).map(art => {
+  const sku = art.data.sku || art.id;
+  return {
+    id: art.id,
+    title: art.data.title,
+    price: art.data.price,
+    consultarPrecio: art.data.consultarPrecio,
+    image: art.data.image || '/images/logo.png',
+    sku,
+    barcode: art.data.barcode || sku,
+    category: art.data.category,
+    brand: art.data.brand || 'Garabato',
+    stock: stockData[sku] ?? 0,
+    offer: art.data.offer,
+    novedad: art.data.novedad,
+  };
+});
+---
+<Layout title="Inicio">
+  <Header />
+
+  <section style="background: #184ae8; padding: 0; overflow: hidden;">
+    <img
+      src="/images/banner-garabato.png"
+      alt="Librería Garabato"
+      style="width:100%; height:auto; display:block; margin:0 auto;"
+    />
+  </section>
+
+  <main class="container" style="padding: 1.5rem 1rem;">
+    <!-- Ofertas -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
+      <h2 style="margin:0; font-size:1.5rem;">Ofertas</h2>
+      <a href="/catalogo/ofertas" style="color:var(--azul); font-weight:700;">Ver todas las ofertas ›</a>
+    </div>
+    <div class="fila-carrusel" id="fila-ofertas">
+      {ofertas.map(art => (
+        <div class="carrusel-item">
+          <ProductCard articulo={art} stock={stockData[art.data.sku || art.id] ?? 0} />
+        </div>
+      ))}
+    </div>
+
+    <!-- Novedades -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:2rem 0 .75rem;">
+      <h2 style="margin:0; font-size:1.5rem;">Novedades</h2>
+      <a href="/catalogo/novedades" style="color:var(--azul); font-weight:700;">Ver las novedades ›</a>
+    </div>
+    <div class="fila-carrusel" id="fila-novedades">
+      {novedades.map(art => (
+        <div class="carrusel-item">
+          <ProductCard articulo={art} stock={stockData[art.data.sku || art.id] ?? 0} />
+        </div>
+      ))}
+    </div>
+
+    <!-- Lo más visto -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:2rem 0 .75rem;">
+      <h2 style="margin:0; font-size:1.5rem;">Lo más visto</h2>
+    </div>
+    <div class="fila-carrusel" id="fila-vistos"></div>
+
+    <!-- Los más vendidos -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:2rem 0 .75rem;">
+      <h2 style="margin:0; font-size:1.5rem;">Los más vendidos</h2>
+    </div>
+    <div class="fila-carrusel" id="fila-vendidos"></div>
+
+    <!-- Categorías más vistas -->
+    <section style="margin: 2.5rem 0 1rem;">
+      <h2 style="text-align:center; margin:0 0 1.25rem; font-size:1.5rem;">Categorías más vistas</h2>
+      <div class="categorias-grid">
+        {categorias.map(cat => (
+          <a class="categoria-card" href={`/catalogo/${cat.id}`}>
+            <img
+              src={cat.image || `/images/categorias/${cat.id}.png`}
+              alt={cat.title}
+              data-cat-img
+              data-cat-id={cat.id}
+              data-has-cms={cat.image ? '1' : '0'}
+              data-step="0"
+            />
+            <strong>{cat.title}</strong>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <script type="application/json" id="pool-productos" set:html={JSON.stringify(pool)}></script>
+
+  <style is:global>
+    .fila-carrusel {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: .5rem;
+      scroll-snap-type: x mandatory;
+    }
+    .carrusel-item {
+      flex: 0 0 230px;
+      scroll-snap-align: start;
+    }
+    .fila-carrusel .card {
+      height: 100%;
+    }
+    .categorias-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.25rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .categoria-card {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1rem;
+      width: 165px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: .65rem;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .categoria-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    }
+    .categoria-card img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .categoria-card strong {
+      font-size: .95rem;
+      color: var(--texto);
+    }
+    @media (max-width: 600px) {
+      .categoria-card { width: calc(50% - .7rem); }
+      .carrusel-item { flex: 0 0 185px; }
+    }
+  </style>
+
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('img[data-cat-img]').forEach(img => {
+        img.addEventListener('error', () => {
+          const hasCms = img.dataset.hasCms === '1';
+          const step = Number(img.dataset.step || '0');
+          const id = img.dataset.catId || '';
+
+          if (!hasCms) {
+            if (step === 0) {
+              img.dataset.step = '1';
+              img.src = `/images/categorias/${id}.jpg`;
+            } else if (step === 1) {
+              img.dataset.step = '2';
+              img.src = `/images/categorias/${id}.jpeg`;
+            } else if (step === 2) {
+              img.dataset.step = '3';
+              img.src = `/images/categorias/${id}.webp`;
+            } else {
+              img.onerror = null;
+              img.src = '/images/logo.png';
+            }
+          } else {
+            img.onerror = null;
+            img.src = '/images/logo.png';
+          }
+        });
+      });
+
+      const poolEl = document.getElementById('pool-productos');
+      if (!poolEl) return;
+      const pool = JSON.parse(poolEl.textContent);
+
+      function sanitizeKey(sku) {
+        return String(sku).replace(/[^a-zA-Z0-9_-]/g, '_');
+      }
+
+      async function getCount(ns, sku) {
+        try {
+          const key = encodeURIComponent(sanitizeKey(sku));
+          const res = await fetch(`https://api.countapi.xyz/get/${ns}/${key}`);
+          if (!res.ok) return 0;
+          const data = await res.json();
+          return data.value || 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function crearCardHTML(p) {
+        const precio = p.consultarPrecio || p.price === 0
+          ? 'Consultar precio'
+          : `$${p.price.toLocaleString('es-AR')}`;
+        const stockTexto = p.stock > 0 ? `Stock: ${p.stock} unidades` : 'Sin stock';
+        const disabled = p.stock > 0 ? '' : 'disabled';
+        const barcode = p.barcode || p.sku || p.id;
+        return `
+          <article class="card">
+            <a href="/producto/${p.id}">
+              <img src="${p.image}" alt="${p.title}" />
+            </a>
+            <small style="color:#667;">${p.category} · ${p.brand}</small>
+            <a href="/producto/${p.id}"><strong>${p.title}</strong></a>
+            <div class="price">${precio}</div>
+            <small>${stockTexto}</small>
+            <button
+              class="btn btn-agregar"
+              ${disabled}
+              data-id="${p.id}"
+              data-sku="${p.sku}"
+              data-barcode="${barcode}"
+              data-title="${p.title.replace(/"/g, '&quot;')}"
+              data-price="${p.price}"
+              data-image="${p.image}"
+            >${p.stock > 0 ? '🛒 Agregar al carrito' : 'Sin stock'}</button>
+          </article>
+        `;
+      }
+
+      function renderFila(idContenedor, items) {
+        const cont = document.getElementById(idContenedor);
+        if (!cont) return;
+        cont.innerHTML = items.map(p => `<div class="carrusel-item">${crearCardHTML(p)}</div>`).join('');
+        cont.querySelectorAll('.btn-agregar').forEach(btn => {
+          btn.addEventListener('click', () => {
+            agregarAlCarrito({
+              id: btn.dataset.id,
+              sku: btn.dataset.sku,
+              barcode: btn.dataset.barcode || '',
+              title: btn.dataset.title,
+              price: Number(btn.dataset.price),
+              image: btn.dataset.image,
+            });
+            const original = btn.textContent;
+            btn.textContent = '✓ Agregado';
+            setTimeout(() => { btn.textContent = original; }, 1200);
+          });
+        });
+      }
+
+      renderFila('fila-vistos', pool.slice(0, 4));
+      renderFila('fila-vendidos', pool.slice(4, 8));
+
+      const conVistas = [];
+      const conVendidos = [];
+
+      async function procesar(item) {
+        const [vistas, vendidos] = await Promise.all([
+          getCount('garabato-vistas', item.sku),
+          getCount('garabato-vendidos', item.sku),
+        ]);
+        conVistas.push({ ...item, score: vistas });
+        conVendidos.push({ ...item, score: vendidos });
+      }
+
+      for (let i = 0; i < pool.length; i += 5) {
+        await Promise.all(pool.slice(i, i + 5).map(procesar));
+      }
+
+      conVistas.sort((a, b) => b.score - a.score);
+      conVendidos.sort((a, b) => b.score - a.score);
+
+      const topVistos = conVistas.slice(0, 4).filter(x => x.score > 0);
+      const topVendidos = conVendidos.slice(0, 4).filter(x => x.score > 0);
+
+      if (topVistos.length) renderFila('fila-vistos', topVistos);
+      if (topVendidos.length) renderFila('fila-vendidos', topVendidos);
+    });
+  </script>
+</Layout>

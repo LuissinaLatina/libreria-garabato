@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout title="Carrito">
+  <Header />
+
+  <main class="container" style="padding: 1.5rem 1rem;">
+    <h1>Tu carrito</h1>
+
+    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:1.5rem; align-items:start;" class="carrito-layout">
+      <div>
+        <div id="carrito-contenido" style="background:#fff; padding:1.5rem; border-radius:10px; border:1px solid var(--borde); margin-bottom:1rem;"></div>
+      </div>
+
+      <aside style="background:#fff; padding:1.25rem; border-radius:10px; border:1px solid var(--borde);">
+        <h3 style="margin:0 0 .75rem;">Datos para el pedido</h3>
+
+        <label style="display:block; font-size:.88rem; font-weight:700; margin-bottom:.25rem;">
+          Nombre completo *
+        </label>
+        <input
+          id="cliente-nombre"
+          type="text"
+          placeholder="Ej: Juan Pérez"
+          required
+          style="width:100%; padding:.55rem .7rem; border:1px solid var(--borde); border-radius:6px; margin-bottom:.75rem;"
+        />
+
+        <label style="display:block; font-size:.88rem; font-weight:700; margin-bottom:.25rem;">
+          Medio de pago *
+        </label>
+        <select
+          id="cliente-pago"
+          required
+          style="width:100%; padding:.55rem .7rem; border:1px solid var(--borde); border-radius:6px; margin-bottom:.75rem;"
+        >
+          <option value="">Seleccionar...</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Transferencia / Mercado Pago">Transferencia / Mercado Pago</option>
+          <option value="Tarjeta de débito">Tarjeta de débito</option>
+          <option value="Tarjeta de crédito">Tarjeta de crédito</option>
+          <option value="A convenir">A convenir</option>
+        </select>
+
+        <label style="display:block; font-size:.88rem; font-weight:700; margin-bottom:.25rem;">
+          Observaciones (opcional)
+        </label>
+        <textarea
+          id="cliente-obs"
+          rows="2"
+          placeholder="Ej: Retiro en local por la tarde"
+          style="width:100%; padding:.55rem .7rem; border:1px solid var(--borde); border-radius:6px; margin-bottom:1rem;"
+        ></textarea>
+
+        <button id="btn-enviar-pedido" class="btn" style="width:100%;" type="button">
+          📄 Descargar PDF y abrir WhatsApp
+        </button>
+
+        <p style="font-size:.78rem; color:#667; margin:.6rem 0 0;">
+          En celular se abre el menú para compartir el PDF adjunto con el texto del pedido. En PC se descarga el PDF y se abre WhatsApp con el resumen listo para adjuntar.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <Footer />
+
+  <style is:global>
+    @media (max-width: 800px) {
+      .carrito-layout { grid-template-columns: 1fr !important; }
+    }
+    .barcode-img {
+      max-width: 130px;
+      height: auto;
+      display: block;
+    }
+  </style>
+
+  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script is:inline src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+</Layout>
