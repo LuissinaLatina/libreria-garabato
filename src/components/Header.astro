@@ -58,19 +58,28 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
     </div>
 
     <div id="mega-menu" style="display:none; position:absolute; left:0; right:0; top:100%; background:#fff; color:var(--texto); box-shadow:0 12px 30px rgba(0,0,0,.18); border-top:3px solid var(--azul);">
-      <div class="container" style="display:grid; grid-template-columns: repeat(3, 1fr); min-height:320px; max-height:70vh;">
-        <div style="border-right:1px solid var(--borde); padding:1rem; overflow-y:auto;">
+      <div class="container mega-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); min-height:320px; max-height:70vh;">
+        
+        <!-- Columna 1: Categorías -->
+        <div class="mega-col mega-col-1" style="border-right:1px solid var(--borde); padding:1rem; overflow-y:auto;">
           <strong style="display:block; margin-bottom:.6rem; color:var(--azul); font-size:.82rem; text-transform:uppercase;">Categorías</strong>
           <ul id="col-cat" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.3rem;"></ul>
         </div>
-        <div style="border-right:1px solid var(--borde); padding:1rem; overflow-y:auto;">
+
+        <!-- Columna 2: Subcategorías -->
+        <div class="mega-col mega-col-2" style="border-right:1px solid var(--borde); padding:1rem; overflow-y:auto;">
+          <button type="button" id="back-to-cat" class="mega-back-btn">← Volver a Categorías</button>
           <strong id="titulo-col2" style="display:block; margin-bottom:.6rem; color:var(--azul); font-size:.82rem; text-transform:uppercase;">Subcategorías</strong>
           <ul id="col-sub" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.3rem;"></ul>
         </div>
-        <div style="padding:1rem; overflow-y:auto;">
+
+        <!-- Columna 3: Tercer nivel -->
+        <div class="mega-col mega-col-3" style="padding:1rem; overflow-y:auto;">
+          <button type="button" id="back-to-sub" class="mega-back-btn">← Volver</button>
           <strong id="titulo-col3" style="display:block; margin-bottom:.6rem; color:var(--azul); font-size:.82rem; text-transform:uppercase;">Tercer nivel</strong>
           <ul id="col-subsub" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.3rem;"></ul>
         </div>
+
       </div>
     </div>
   </nav>
@@ -152,18 +161,42 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
     color: var(--azul);
   }
 
+  /* Botón volver (solo visible en celular) */
+  .mega-back-btn {
+    display: none;
+    width: 100%;
+    text-align: left;
+    background: #f0f4ff;
+    color: #184ae8;
+    border: 1px solid #d0dcff;
+    border-radius: 6px;
+    padding: .5rem .7rem;
+    font-weight: 700;
+    font-size: .88rem;
+    cursor: pointer;
+    margin-bottom: .6rem;
+  }
+  .mega-back-btn:hover {
+    background: #e0e9ff;
+  }
+
   @media (max-width: 768px) {
-    #mega-menu > .container {
+    #mega-menu > .mega-grid {
       grid-template-columns: 1fr !important;
-      max-height: 70vh;
+      min-height: 0 !important;
+      max-height: 65vh;
       overflow-y: auto;
     }
-    #mega-menu > .container > div {
+    #mega-menu > .mega-grid > div {
       border-right: none !important;
       border-bottom: 1px solid var(--borde);
       padding: .75rem 1rem !important;
     }
+    .mega-back-btn {
+      display: block;
+    }
   }
+
   @media (min-width: 1600px) {
     .container { max-width: 1500px; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
@@ -187,9 +220,39 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
   const colSubSub = document.getElementById('col-subsub');
   const tituloCol2 = document.getElementById('titulo-col2');
   const tituloCol3 = document.getElementById('titulo-col3');
+  const backToCat = document.getElementById('back-to-cat');
+  const backToSub = document.getElementById('back-to-sub');
+
+  const col1El = document.querySelector('.mega-col-1');
+  const col2El = document.querySelector('.mega-col-2');
+  const col3El = document.querySelector('.mega-col-3');
 
   let categoriaActiva = categoriasOrdenadas[0] || null;
   let subActiva = null;
+  let mobilePaso = 'cat'; // 'cat' | 'sub' | 'subsub'
+
+  function esMobile() {
+    return window.innerWidth <= 768;
+  }
+
+  function actualizarVistaColumnas() {
+    if (!col1El || !col2El || !col3El) return;
+
+    if (!esMobile()) {
+      col1El.style.display = '';
+      col2El.style.display = '';
+      col3El.style.display = '';
+      return;
+    }
+
+    col1El.style.display = mobilePaso === 'cat' ? 'block' : 'none';
+    col2El.style.display = mobilePaso === 'sub' ? 'block' : 'none';
+    col3El.style.display = mobilePaso === 'subsub' ? 'block' : 'none';
+
+    if (backToSub) {
+      backToSub.textContent = subActiva ? `← Volver a ${subActiva}` : '← Volver';
+    }
+  }
 
   (function initDesdeURL() {
     const path = window.location.pathname;
@@ -241,9 +304,11 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
         categoriaActiva = cat;
         const subs = Object.keys(arbol[categoriaActiva] || {}).sort();
         subActiva = subs[0] || null;
+        if (esMobile()) mobilePaso = 'sub';
         renderCategorias();
         renderSubcategorias();
         renderSubSub();
+        actualizarVistaColumnas();
       }, null, cat === categoriaActiva);
       colCat.appendChild(li);
     });
@@ -257,8 +322,10 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
     subs.forEach(sub => {
       const li = crearItem(sub, () => {
         subActiva = sub;
+        if (esMobile()) mobilePaso = 'subsub';
         renderSubcategorias();
         renderSubSub();
+        actualizarVistaColumnas();
       }, null, sub === subActiva);
       colSub.appendChild(li);
     });
@@ -282,6 +349,24 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
     });
   }
 
+  if (backToCat) {
+    backToCat.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      mobilePaso = 'cat';
+      actualizarVistaColumnas();
+    });
+  }
+
+  if (backToSub) {
+    backToSub.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      mobilePaso = 'sub';
+      actualizarVistaColumnas();
+    });
+  }
+
   btnCat.addEventListener('click', (e) => {
     e.stopPropagation();
     const abierto = mega.style.display === 'block';
@@ -289,9 +374,11 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
     btnCat.classList.toggle('activo', !abierto);
     btnCat.setAttribute('aria-expanded', String(!abierto));
     if (!abierto) {
+      if (esMobile()) mobilePaso = 'cat';
       renderCategorias();
       renderSubcategorias();
       renderSubSub();
+      actualizarVistaColumnas();
     }
   });
 
@@ -303,6 +390,8 @@ const categoriasOrdenadas: string[] = Object.keys(arbol).sort();
       btnCat.setAttribute('aria-expanded', 'false');
     }
   });
+
+  window.addEventListener('resize', actualizarVistaColumnas);
 
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   document.querySelectorAll('[data-nav-link]').forEach(el => {

@@ -49,42 +49,53 @@ const subcategorias = Array.from(new Set(articulos.map(a => a.data.subcategory |
 
   <main class="container" style="padding: 1.5rem 1rem;">
     <div style="display:grid; grid-template-columns: 240px 1fr; gap:1.5rem; align-items:start;" class="layout-catalogo">
-      <aside style="background:#fff; border:1px solid var(--borde); border-radius:10px; padding:1rem;">
-        <h3 style="margin:0 0 .75rem; font-size:1.05rem;">Filtros</h3>
-        <a href={`/catalogo/${slugFiltro}`} id="limpiar-filtros" style="display:none; color:#c00; font-size:.85rem; margin-bottom:.75rem;">Eliminar filtros</a>
+      
+      <!-- Sidebar Filtros -->
+      <aside class="filtros-aside" style="background:#fff; border:1px solid var(--borde); border-radius:10px; padding:1rem;">
+        <!-- Botón colapsable solo visible en celular -->
+        <button type="button" id="btn-toggle-filtros" class="filtros-toggle-mobile" aria-expanded="false">
+          <span>☰ Filtros y orden</span>
+          <span id="filtros-flecha">▾</span>
+        </button>
 
-        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
-          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Subcategoría</strong>
-          <div id="filtros-subs" style="display:flex; flex-direction:column; gap:.3rem;">
-            {subcategorias.map(sub => (
-              <button type="button" class="filtro-btn" data-filtro-sub={sub}>{sub}</button>
-            ))}
+        <div id="filtros-body" class="filtros-body">
+          <h3 style="margin:0 0 .75rem; font-size:1.05rem;">Filtros</h3>
+          <a href={`/catalogo/${slugFiltro}`} id="limpiar-filtros" style="display:none; color:#c00; font-size:.85rem; margin-bottom:.75rem;">Eliminar filtros</a>
+
+          <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+            <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Subcategoría</strong>
+            <div id="filtros-subs" style="display:flex; flex-direction:column; gap:.3rem;">
+              {subcategorias.map(sub => (
+                <button type="button" class="filtro-btn" data-filtro-sub={sub}>{sub}</button>
+              ))}
+            </div>
+            <div id="filtros-subsub" style="display:flex; flex-direction:column; gap:.3rem; margin-top:.5rem;"></div>
           </div>
-          <div id="filtros-subsub" style="display:flex; flex-direction:column; gap:.3rem; margin-top:.5rem;"></div>
-        </div>
 
-        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
-          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Marcas</strong>
-          <div style="display:flex; flex-wrap:wrap; gap:.35rem;">
-            {marcas.map(m => (
-              <button type="button" class="filtro-btn" data-filtro-marca={m}>{m}</button>
-            ))}
+          <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+            <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Marcas</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:.35rem;">
+              {marcas.map(m => (
+                <button type="button" class="filtro-btn" data-filtro-marca={m}>{m}</button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
-          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Promociones</strong>
-          <button type="button" class="filtro-btn" data-filtro-oferta="1">Solo ofertas</button>
-        </div>
+          <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+            <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Promociones</strong>
+            <button type="button" class="filtro-btn" data-filtro-oferta="1">Solo ofertas</button>
+          </div>
 
-        <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
-          <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Precios</strong>
-          <button type="button" class="filtro-btn" data-filtro-precio="0-5000">Hasta $5.000</button>
-          <button type="button" class="filtro-btn" data-filtro-precio="5000-15000">$5.000 a $15.000</button>
-          <button type="button" class="filtro-btn" data-filtro-precio="15000+">Más de $15.000</button>
+          <div style="border-top:1px solid var(--borde); padding:.75rem 0;">
+            <strong style="color:var(--azul); display:block; margin-bottom:.4rem;">Precios</strong>
+            <button type="button" class="filtro-btn" data-filtro-precio="0-5000">Hasta $5.000</button>
+            <button type="button" class="filtro-btn" data-filtro-precio="5000-15000">$5.000 a $15.000</button>
+            <button type="button" class="filtro-btn" data-filtro-precio="15000+">Más de $15.000</button>
+          </div>
         </div>
       </aside>
 
+      <!-- Catálogo -->
       <section>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
           <div>
@@ -119,9 +130,45 @@ const subcategorias = Array.from(new Set(articulos.map(a => a.data.subcategory |
   <Footer />
 
   <style is:global>
-    @media (max-width: 800px) {
-      .layout-catalogo { grid-template-columns: 1fr !important; }
+    .filtros-toggle-mobile {
+      display: none;
+      width: 100%;
+      background: var(--azul);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      font-weight: 700;
+      font-size: .98rem;
+      cursor: pointer;
+      align-items: center;
+      justify-content: space-between;
     }
+    .filtros-toggle-mobile:hover {
+      background: var(--azul-oscuro);
+    }
+
+    @media (max-width: 800px) {
+      .layout-catalogo {
+        grid-template-columns: 1fr !important;
+      }
+      .filtros-aside {
+        padding: .5rem !important;
+      }
+      .filtros-toggle-mobile {
+        display: flex;
+      }
+      .filtros-body {
+        display: none;
+        padding: 1rem .5rem .5rem;
+        max-height: 62vh;
+        overflow-y: auto;
+      }
+      .filtros-body.abierto {
+        display: block;
+      }
+    }
+
     .filtro-btn {
       text-align: left;
       background: #f4f6fb;
@@ -157,6 +204,19 @@ const subcategorias = Array.from(new Set(articulos.map(a => a.data.subcategory |
       const sinResultados = document.getElementById('sin-resultados');
       const limpiar = document.getElementById('limpiar-filtros');
       const contenedorSubSub = document.getElementById('filtros-subsub');
+
+      // Toggle filtros en celular
+      const btnToggleFiltros = document.getElementById('btn-toggle-filtros');
+      const filtrosBody = document.getElementById('filtros-body');
+      const filtrosFlecha = document.getElementById('filtros-flecha');
+
+      if (btnToggleFiltros && filtrosBody) {
+        btnToggleFiltros.addEventListener('click', () => {
+          const abierto = filtrosBody.classList.toggle('abierto');
+          btnToggleFiltros.setAttribute('aria-expanded', String(abierto));
+          if (filtrosFlecha) filtrosFlecha.textContent = abierto ? '▴' : '▾';
+        });
+      }
 
       function pintarSubSub() {
         if (!contenedorSubSub) return;
